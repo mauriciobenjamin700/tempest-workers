@@ -111,9 +111,11 @@ async def serve(stop: asyncio.Event) -> None:
 | the sender stops cleanly | it gives the mark back, and another takes over within 10 seconds |
 | the sender is killed | another takes over when the mark expires, within 40 seconds |
 | Redis goes down | nobody, until it is back |
+| the scheduler loop dies with an error | it logs the error and gives the mark back; another takes over, or it starts again |
 
 `tests/tasks/test_scheduler_lease.py` and `test_scheduler_lease_live.py`
-measure the four rows, the last one with Redis down for a few seconds. The mark
+measure the first four rows, the fourth with Redis down for a few seconds;
+`TestALoopThatDies` measures the last one. The mark
 lasts 30 seconds and is renewed every 10. Change it with `lease_ttl_seconds=`
 or, if you passed a `RedisSchedulerLock`, with its `ttl_seconds=`: the renewals
 follow the shorter of the two (`TestAShortLeaseOfTheCaller`).

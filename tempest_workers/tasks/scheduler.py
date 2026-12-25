@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager, suppress
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
-from tempest_common.lifecycle import AsyncResourceLifecycle
+from tempest_common.lifecycle import AsyncResourceLifecycle, spawn_background
 
 from tempest_workers.tasks._queue_support import _start_or_close
 from tempest_workers.tasks.cron import (
@@ -349,6 +349,9 @@ class AsyncTaskScheduler(AsyncResourceLifecycle["TaskiqScheduler"]):
     async def disconnect(self) -> None:
         """Stop the background loop (if any) and shut the scheduler down.
 
+        A loop that had already died does not raise here: its error went to
+        the log when it happened.
+
         The broker is left open when ``manage_broker`` is ``False``.
         """
         if not self._started:
@@ -383,7 +386,9 @@ class AsyncTaskScheduler(AsyncResourceLifecycle["TaskiqScheduler"]):
         Returns:
             asyncio.Task[None]: The spawned task running
             :class:`taskiq.cli.scheduler.run.SchedulerLoop`. Calling
-            :meth:`disconnect` cancels it.
+            :meth:`disconnect` cancels it. A loop that dies is logged at
+            ``ERROR`` by the ``tempest_common.lifecycle`` logger, and
+            :meth:`health_check` answers ``False`` from then on.
 
         Raises:
             RuntimeError: When :meth:`connect` has not been called yet.
@@ -399,9 +404,9 @@ class AsyncTaskScheduler(AsyncResourceLifecycle["TaskiqScheduler"]):
         from taskiq.cli.scheduler.run import SchedulerLoop
 
         loop = SchedulerLoop(self.scheduler)
-        self._loop_task = asyncio.create_task(
+        self._loop_task = spawn_background(
             loop.run(),
-            name="tempest-workers.tasks.scheduler",
+            label="tempest-workers.tasks.scheduler",
         )
         return self._loop_task
 

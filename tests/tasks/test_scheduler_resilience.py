@@ -15,6 +15,9 @@ import logging
 import time
 
 import pytest
+from pydantic import TypeAdapter, ValidationError
+from taskiq import ScheduledTask
+from taskiq.schedule_sources import LabelScheduleSource
 
 from tempest_workers.tasks import AsyncTaskScheduler, TaskQueue
 from tests.tasks.test_scheduler_lease import wait_until
@@ -234,3 +237,116 @@ class TestALeaseStoreThatFails:
         ):
             assert await wait_until(lambda: _running_loops() == 1)
         assert attempts == [0, 1]
+
+    async def test_the_log_does_not_carry_the_refused_value(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """What the store raises goes through ``safe_exc_info``."""
+        lock = ScriptedLock([_refusal(), True])
+
+        with caplog.at_level(logging.DEBUG, logger="tempest_workers.tasks"):
+            async with TaskQueue.memory().lifespan(
+                scheduler=True, scheduler_lock=lock, lease_ttl_seconds=TTL_SECONDS
+            ):
+                assert await wait_until(lambda: _running_loops() == 1)
+
+        assert "lease could not be checked" in caplog.text
+        assert SECRET not in caplog.text
+
+
+SECRET: str = "s3cr3t-value"
+"""What must never reach a log."""
+
+
+def _refusal() -> Exception:
+    """Build an error whose text quotes the value it refused.
+
+    Returns:
+        Exception: A pydantic ``ValidationError``.
+    """
+    try:
+        TypeAdapter(int).validate_python(SECRET)
+    except ValidationError as error:
+        return error
+    raise AssertionError("pydantic took a word for a number")
+
+
+def _die(queue: TaskQueue, times: int) -> None:
+    """Make TaskIQ's loop raise on its first ``times`` rounds.
+
+    Args:
+        queue (TaskQueue): Whose scheduler to break, not started yet.
+        times (int): How many loops die before one lives.
+    """
+    left = [times]
+
+    class Broken(LabelScheduleSource):
+        """Hands out a schedule whose time zone is a path, not a key."""
+
+        async def get_schedules(self) -> list[ScheduledTask]:
+            """Answer once per loop.
+
+            Returns:
+                list[ScheduledTask]: The schedule that kills the loop, or
+                none.
+            """
+            if not left[0]:
+                return []
+            left[0] -= 1
+            return [
+                ScheduledTask(
+                    task_name="tick",
+                    labels={},
+                    args=[],
+                    kwargs={},
+                    cron="* * * * *",
+                    cron_offset="/America/Sao_Paulo",
+                )
+            ]
+
+    queue._ensure_scheduler().scheduler.sources = [Broken(queue.broker)]
+
+
+class TestALoopThatDies:
+    """A time zone that ``zoneinfo`` refuses with ``ValueError`` ends TaskIQ's loop."""
+
+    async def test_it_is_logged_and_disconnect_still_works(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        queue = TaskQueue.memory()
+        _die(queue, 1)
+        scheduler = queue._ensure_scheduler()
+
+        async with scheduler.lifespan():
+            loop = await scheduler.run_in_background()
+            assert await wait_until(loop.done)
+            await asyncio.sleep(0)
+            assert await scheduler.health_check() is False
+            said = [row for row in caplog.records if row.levelno >= logging.ERROR]
+            assert [row.exc_info is not None for row in said] == [True]
+            assert "tempest-workers.tasks.scheduler" in said[0].getMessage()
+        assert not scheduler.is_connected
+
+    async def test_stopping_it_logs_nothing(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        scheduler = AsyncTaskScheduler(TaskQueue.memory().broker)
+        async with scheduler.lifespan():
+            await scheduler.run_in_background()
+            await asyncio.sleep(0)
+        assert [row for row in caplog.records if row.levelno >= logging.ERROR] == []
+
+    async def test_the_leader_gives_the_lease_up_and_starts_another(self) -> None:
+        """It used to renew the lease for good, with nothing scheduling."""
+        queue = TaskQueue.memory()
+        _die(queue, 1)
+        lock = ScriptedLock([True])
+
+        async with queue.lifespan(
+            scheduler=True, scheduler_lock=lock, lease_ttl_seconds=TTL_SECONDS
+        ):
+            assert await wait_until(lambda: lock.releases == 1)
+            assert await wait_until(lambda: _running_loops() == 1)
+            await asyncio.sleep(TTL_SECONDS * 2)
+            assert _running_loops() == 1
+            assert lock.releases == 1

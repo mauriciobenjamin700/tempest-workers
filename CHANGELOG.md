@@ -28,6 +28,16 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 - Chamadas simultâneas de `connect()` abrem uma conexão só: a segunda espera a
   primeira (`test_concurrent_connects_start_once`).
 
+### Corrigido
+
+- O loop do agendador que morre aparece no log, em nível `ERROR`, pelo logger
+  `tempest_common.lifecycle`. Antes nada era dito, e `disconnect()` descartava o
+  erro (`tests/tasks/test_scheduler_resilience.py::TestALoopThatDies`).
+- A réplica cujo loop morreu devolve a marca de quem agenda e a pede de novo.
+  Antes ela renovava a marca para sempre, e réplica nenhuma agendava.
+- As exceções que a marca do agendador põe no log passam por `safe_exc_info`: o
+  valor que o pydantic recusou não aparece mais.
+
 ## [0.1.0] — 2026-12-25
 
 Primeira versão. O código saiu do `tempest-fastapi-sdk`

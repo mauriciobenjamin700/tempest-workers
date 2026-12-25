@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol, runtime_checkable
 
 from tempest_common.metrics import FanOutSink, MetricSink
+from tempest_common.redaction import safe_exc_info
 
 from tempest_workers.tasks._queue_hooks import _ResourceHook
 from tempest_workers.tasks._queue_support import _require_taskiq
@@ -570,13 +571,13 @@ class _TaskQueueSchedulingMixin:
                 try:
                     loop_task = await self._lease_round(lock, loop_task, poll_seconds)
                     failing = False
-                except Exception:
+                except Exception as error:
                     logger.log(
                         logging.DEBUG if failing else logging.WARNING,
                         "the scheduler lease could not be checked; not scheduling "
                         "here, asking again every %.1fs",
                         poll_seconds,
-                        exc_info=True,
+                        exc_info=safe_exc_info(error),
                     )
                     failing = True
                     await self._stand_down(lock, loop_task, poll_seconds)
@@ -600,6 +601,9 @@ class _TaskQueueSchedulingMixin:
         a cut network looks like, would otherwise keep this loop running past
         the TTL, while another replica takes the lease and starts its own.
 
+        A loop that died gives the lease up as well. Renewing it would keep
+        every replica from scheduling, this one included.
+
         Args:
             lock (SchedulerLock): The lease to hold.
             loop_task (asyncio.Task[None] | None): The loop running here.
@@ -620,6 +624,13 @@ class _TaskQueueSchedulingMixin:
             loop_task = await self.start_scheduler()
             logger.info("scheduler lease acquired; running schedules")
             return loop_task
+        if loop_task.done():
+            logger.warning(
+                "the scheduler loop ended by itself; giving the lease up and "
+                "asking for it again",
+            )
+            await self._stand_down(lock, loop_task, timeout)
+            return None
         async with asyncio.timeout(timeout):
             renewed = await lock.renew()
         if renewed:
@@ -651,8 +662,11 @@ class _TaskQueueSchedulingMixin:
             try:
                 async with asyncio.timeout(timeout):
                     await step()
-            except Exception:
-                logger.debug("standing down from the schedule failed", exc_info=True)
+            except Exception as error:
+                logger.debug(
+                    "standing down from the schedule failed",
+                    exc_info=safe_exc_info(error),
+                )
 
 
 def _lease_poll_seconds(lock: SchedulerLock, *, lease_ttl_seconds: float) -> float:

@@ -110,9 +110,11 @@ async def serve(stop: asyncio.Event) -> None:
 | a que envia para de forma limpa | ela devolve a marca, e outra assume em até 10 segundos |
 | a que envia é morta | outra assume quando a marca vence, em até 40 segundos |
 | o Redis cai | ninguém, até ele voltar |
+| o loop do agendador morre com um erro | ela registra o erro no log e devolve a marca; outra assume, ou ela mesma recomeça |
 
 `tests/tasks/test_scheduler_lease.py` e `test_scheduler_lease_live.py` medem as
-quatro linhas, a última com o Redis fora do ar por alguns segundos. A marca
+quatro primeiras linhas, a quarta com o Redis fora do ar por alguns segundos;
+`TestALoopThatDies` mede a última. A marca
 vale 30 segundos e é renovada a cada 10. Mude com `lease_ttl_seconds=` ou, se
 você passou um `RedisSchedulerLock`, com o `ttl_seconds=` dele: a renovação
 acompanha o menor dos dois (`TestAShortLeaseOfTheCaller`).
