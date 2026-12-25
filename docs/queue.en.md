@@ -14,6 +14,7 @@ calls `await mq.publish(channel, data)`. The first complete example is on the
 | To | Read |
 | --- | --- |
 | pick the transport, type the event, split the messages between replicas | [Broker and typed events](recipes/broker.md) |
+| publish from a script or a task, without a lifespan | [Broker and typed events](recipes/broker.md#publishing-without-a-lifespan) |
 | try again after a wait, keep what failed, limit the queue | [Retry and dead queue](recipes/topology.md) |
 | skip a message that arrives twice, publish without losing one | [Repeated delivery](recipes/dedup.md) |
 | stop the consumer without losing a message, tie the message to the request | [Production](recipes/production.md) |

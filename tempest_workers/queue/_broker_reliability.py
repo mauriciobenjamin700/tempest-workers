@@ -50,7 +50,6 @@ class _BrokerReliabilityMixin:
 
     if TYPE_CHECKING:
         broker: BrokerUsecase[Any, Any]
-        _started: bool
         _specs: dict[str, QueueSpec]
         _declared_exchanges: set[str]
         _retry_chains: dict[str, RetryTopology]
@@ -59,6 +58,10 @@ class _BrokerReliabilityMixin:
         @property
         def transport(self) -> TransportEnum:
             """Return the transport the facade wraps."""
+            ...
+
+        async def _ensure_connected(self, message: str) -> None:
+            """Connect when ``auto_connect`` allows it, or refuse."""
             ...
 
     async def _declare_exchange_once(self, exchange: ExchangeSpec) -> None:
@@ -511,7 +514,8 @@ class _BrokerReliabilityMixin:
                 when the spec names no dead-letter queue.
             NotImplementedError: On a transport without queues to read
                 from.
-            RuntimeError: When :meth:`connect` has not been called yet.
+            RuntimeError: When :meth:`connect` has not been called yet and
+                ``auto_connect`` is off.
             aiormq.exceptions.ChannelNotFoundEntity: When the dead-letter
                 queue or the origin queue does not exist. Nothing is read.
         """
@@ -523,10 +527,9 @@ class _BrokerReliabilityMixin:
                 "Replaying dead letters needs AMQP queues; the "
                 f"{self.transport.value} transport has none.",
             )
-        if not self._started:
-            raise RuntimeError(
-                "MessageBroker.connect() must be called before replaying.",
-            )
+        await self._ensure_connected(
+            "MessageBroker.connect() must be called before replaying.",
+        )
         rabbit = _require("faststream.rabbit", "queue")
         await self.broker.declare_queue(rabbit.RabbitQueue(origin, declare=False))
         queue = await self.broker.declare_queue(

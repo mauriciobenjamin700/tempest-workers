@@ -6,6 +6,23 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- `auto_connect=True` em `MessageBroker` (e nos construtores `rabbitmq`,
+  `redis`, `kafka`, `kafka_from_settings` e `nats`) e em `AsyncQueueManager`: o
+  primeiro `publish` conecta, publicações simultâneas abrem uma conexão só, e
+  publicar de outro event loop larga a conexão antiga e abre outra. Desligado
+  por padrão ([tempest-fastapi-sdk#1210](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/1210),
+  `tests/queue/test_auto_connect_live.py`).
+- `MessageBroker.reset()` e `AsyncQueueManager.reset()`: esquecem a conexão
+  atual, com limite de tempo e sem levantar o erro dela, mesmo com o event loop
+  dela já fechado.
+
+### Alterado
+
+- Chamadas simultâneas de `connect()` abrem uma conexão só: a segunda espera a
+  primeira (`test_concurrent_connects_start_once`).
+
 ## [0.1.0] — 2026-12-25
 
 Primeira versão. O código saiu do `tempest-fastapi-sdk`

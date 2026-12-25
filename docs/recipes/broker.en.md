@@ -238,6 +238,64 @@ async def pay(order_id: int) -> None:
 `TypeError` at run time, before anything leaves the process
 (`tests/queue/test_publisher.py`).
 
+## Publishing without a lifespan
+
+A script or a task has nowhere to call `connect()`. With `auto_connect=True`,
+the first `publish` connects:
+
+```python
+import asyncio
+
+from tempest_workers.queue import MessageBroker
+
+mq: MessageBroker = MessageBroker.rabbitmq(
+    "amqp://guest:guest@localhost:5672/", auto_connect=True
+)
+
+
+async def notify(order_id: int) -> None:
+    """Publish from a script, with no lifespan around it."""
+    await mq.publish("orders.paid", {"order_id": order_id})
+
+
+def run() -> None:
+    """Publish in two event loops, one after the other."""
+    asyncio.run(notify(7))
+    asyncio.run(notify(8))
+    asyncio.run(mq.reset())
+```
+
+- Many `publish` calls at once open a single connection.
+- Each `asyncio.run` is a new event loop, and the connection of the previous one
+  is of no use any more. `publish` notices, lets the old one go and opens
+  another.
+- `reset()` forgets the current connection, even one that will not close. It
+  works with and without `auto_connect`, and does not raise what the old
+  connection raises. While that connection's loop still runs, it waits up to
+  `timeout` seconds (5) before abandoning it.
+
+`tests/queue/test_auto_connect_live.py` measures the three: two `asyncio.run` in
+a row on RabbitMQ, Redis, Kafka and NATS, and the connections the server counts
+on RabbitMQ and Redis. `AsyncQueueManager` has the same `auto_connect` and
+`reset()`.
+
+!!! tip "Closing at the end of each run"
+    An `asyncio.run` that ends with the RabbitMQ connection open leaves lines
+    such as `Task was destroyed but it is pending!` in the log, with or without
+    `auto_connect`. The message is already out. To not see them, end each run
+    with `await mq.disconnect()`; the next `publish` connects again.
+
+!!! warning "Connecting also consumes"
+    `auto_connect` is the whole `connect()`: if this process registered
+    functions with `@mq.on`, they start receiving messages. In a process that
+    only publishes, do not import the consumers.
+
+!!! note "One connection at a time"
+    The broker keeps a single connection. Two threads that publish all the time,
+    each on its own event loop, would take it from each other: give each one a
+    `MessageBroker`. A loop that stopped without `close()` holds the old
+    connection until it is closed.
+
 ## Recap
 
 - `@mq.on(channel)` with the event annotated; `mq.lifespan()` around the
@@ -248,3 +306,5 @@ async def pay(order_id: int) -> None:
   the message: check the table before starting a second replica.
 - `kafka_from_settings` and `TaskQueue.from_settings` read the configuration;
   `Publisher` ties a channel to a model.
+- `auto_connect=True` to publish without a lifespan; `reset()` lets the
+  connection go.

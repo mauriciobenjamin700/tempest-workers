@@ -29,7 +29,6 @@ from tempest_workers.queue._broker_constructors import _BrokerConstructorsMixin
 from tempest_workers.queue._broker_reliability import _BrokerReliabilityMixin
 from tempest_workers.queue._broker_support import (
     _NO_PREFETCH_TRANSPORTS,
-    _close_failed_start,
     _effective_ack_policy,
     _kafka_consumer_options,
     _publish_accepts,
@@ -41,6 +40,7 @@ from tempest_workers.queue._broker_support import (
 from tempest_workers.queue._broker_support import (
     DEAD_LETTER_ACK_POLICIES as DEAD_LETTER_ACK_POLICIES,
 )
+from tempest_workers.queue._connection import _LoopConnectionMixin
 from tempest_workers.queue.dedup import (
     DEFAULT_CLAIM_TTL_SECONDS,
     DEFAULT_DEDUP_TTL_SECONDS,
@@ -96,6 +96,7 @@ class QueuePublisher(Protocol):
 class MessageBroker(
     _BrokerConstructorsMixin,
     _BrokerReliabilityMixin,
+    _LoopConnectionMixin,
     AsyncResourceLifecycle["MessageBroker"],
 ):
     """Typed, transport-agnostic publish/subscribe over FastStream.
@@ -142,6 +143,7 @@ class MessageBroker(
         broker: BrokerUsecase[Any, Any],
         *,
         declare_topology: bool = True,
+        auto_connect: bool = False,
     ) -> None:
         """Wrap an already-constructed FastStream broker.
 
@@ -159,9 +161,18 @@ class MessageBroker(
                 broker is managed and the application has no permission
                 to declare — the exchanges then have to exist already,
                 and a missing one fails at subscribe time.
+            auto_connect (bool): Whether :meth:`publish` connects by itself
+                when there is no connection on the running event loop. For a
+                process with no lifespan to call :meth:`connect` in: a task,
+                a script. Concurrent publishes share one connection. The
+                facade holds a single one, owned by the loop that opened it;
+                a publish from another loop closes it and opens its own, so
+                two threads that publish all the time need a facade each.
+                Connecting is the whole :meth:`connect`: it also starts the
+                consumers registered here.
         """
         self.broker: BrokerUsecase[Any, Any] = broker
-        self._started: bool = False
+        self._init_connection(auto_connect=auto_connect)
         self._declare_topology: bool = declare_topology
         self._specs: dict[str, QueueSpec] = {}
         self._declared_exchanges: set[str] = set()
@@ -463,17 +474,17 @@ class MessageBroker(
             are on).
 
         Raises:
-            RuntimeError: When :meth:`connect` has not been called yet.
+            RuntimeError: When :meth:`connect` has not been called yet and
+                ``auto_connect`` is off.
             UnsupportedTopologyError: When ``exchange`` is given on a
                 transport without exchanges, or ``key`` on one other than
                 Kafka.
             ValueError: When ``exchange`` comes with a ``routing_key=``
                 option, which would contradict the channel.
         """
-        if not self._started:
-            raise RuntimeError(
-                "MessageBroker.connect() must be called before publishing.",
-            )
+        await self._ensure_connected(
+            "MessageBroker.connect() must be called before publishing.",
+        )
         if key is not None:
             if self.transport is not TransportEnum.KAFKA:
                 raise UnsupportedTopologyError(
@@ -666,6 +677,8 @@ class MessageBroker(
         Useful to declare a typed outbound endpoint once and call it
         many times, and so the channel shows up in FastStream's AsyncAPI
         docs. The returned object is called as ``await pub.publish(msg)``.
+        It is FastStream's own, so ``auto_connect`` does not reach it; the
+        one from :meth:`publisher_for` publishes through this facade.
 
         Args:
             channel (str | QueueSpec): The destination channel.
@@ -741,7 +754,9 @@ class MessageBroker(
         """Start the broker so consumers and publishers go live.
 
         Idempotent — safe to call from the FastAPI lifespan and again
-        elsewhere; extra calls are no-ops while the broker is alive.
+        elsewhere; extra calls are no-ops while the broker is alive, and
+        concurrent ones open a single connection. With ``auto_connect``, a
+        connection opened on another event loop is closed first.
 
         On RabbitMQ the connection is opened and :meth:`declare_topology`
         runs **before** the subscribers start. The other order left a
@@ -755,17 +770,14 @@ class MessageBroker(
         opened is closed before the error propagates, so calling it again
         starts over: a service may retry until the broker is up.
         """
-        if self._started:
-            return
-        try:
-            if self._declare_topology and self.transport is TransportEnum.RABBITMQ:
-                await self.broker.connect()
-                await self.declare_topology()
-            await self.broker.start()
-        except BaseException:
-            await _close_failed_start(self.broker)
-            raise
-        self._started = True
+        await super().connect()
+
+    async def _open(self) -> None:
+        """Declare the topology, then start the broker."""
+        if self._declare_topology and self.transport is TransportEnum.RABBITMQ:
+            await self.broker.connect()
+            await self.declare_topology()
+        await self.broker.start()
 
     async def disconnect(self) -> None:
         """Stop the broker and release its connections.
@@ -774,10 +786,10 @@ class MessageBroker(
         :meth:`connect` declares them again rather than trusting a
         connection that is gone.
         """
-        if not self._started:
-            return
-        await self.broker.stop()
-        self._started = False
+        await super().disconnect()
+
+    def _on_disconnected(self) -> None:
+        """Forget which exchanges were declared on the connection."""
         self._declared_exchanges.clear()
 
     @asynccontextmanager
@@ -802,46 +814,13 @@ class MessageBroker(
             MessageBroker: This facade.
 
         Raises:
-            RuntimeError: When :meth:`connect` has not been called yet.
+            RuntimeError: When :meth:`connect` has not been called yet and
+                ``auto_connect`` is off.
         """
-        if not self._started:
-            raise RuntimeError(
-                "MessageBroker.connect() must be called before use.",
-            )
+        await self._ensure_connected(
+            "MessageBroker.connect() must be called before use.",
+        )
         yield self
-
-    @property
-    def is_connected(self) -> bool:
-        """Return ``True`` once :meth:`connect` has succeeded.
-
-        Returns:
-            bool: ``True`` while the broker is started.
-        """
-        return self._started
-
-    async def health_check(self, timeout: float = 2.0) -> bool:
-        """Report whether the broker connection is alive right now.
-
-        Delegates to the FastStream broker's own ``ping(timeout)``, which
-        every transport implements: RabbitMQ and NATS read the live
-        connection state, Redis sends a ``PING`` and Kafka asks the
-        cluster for its metadata. A connection that dropped after
-        :meth:`connect` therefore reports ``False``. Before
-        :meth:`connect` (or after :meth:`disconnect`) it returns
-        ``False`` without touching the network. Wire it into a readiness
-        probe of your web app, with a ``timeout`` below that probe's own.
-
-        Args:
-            timeout (float): Seconds the ping may take before it gives up
-                and reports ``False``.
-
-        Returns:
-            bool: ``True`` when the broker is started and its ping
-            answered within ``timeout``.
-        """
-        if not self._started:
-            return False
-        return bool(await self.broker.ping(timeout=timeout))
 
 
 __all__: list[str] = [

@@ -236,6 +236,62 @@ async def pay(order_id: int) -> None:
 `paid.publish(...)` com outro modelo é erro no type checker e `TypeError` na
 execução, antes de sair do processo (`tests/queue/test_publisher.py`).
 
+## Publicar sem lifespan
+
+Um script ou uma task não tem onde chamar `connect()`. Com `auto_connect=True`,
+o primeiro `publish` conecta:
+
+```python
+import asyncio
+
+from tempest_workers.queue import MessageBroker
+
+mq: MessageBroker = MessageBroker.rabbitmq(
+    "amqp://guest:guest@localhost:5672/", auto_connect=True
+)
+
+
+async def notify(order_id: int) -> None:
+    """Publish from a script, with no lifespan around it."""
+    await mq.publish("orders.paid", {"order_id": order_id})
+
+
+def run() -> None:
+    """Publish in two event loops, one after the other."""
+    asyncio.run(notify(7))
+    asyncio.run(notify(8))
+    asyncio.run(mq.reset())
+```
+
+- Vários `publish` ao mesmo tempo abrem uma conexão só.
+- Cada `asyncio.run` é um event loop novo, e a conexão do anterior não serve
+  mais. O `publish` percebe, larga a antiga e abre outra.
+- `reset()` esquece a conexão atual, mesmo que ela não feche. Vale com e sem
+  `auto_connect`, e não levanta erro da conexão velha. Com o loop dela ainda no
+  ar, espera até `timeout` segundos (5) antes de abandoná-la.
+
+`tests/queue/test_auto_connect_live.py` mede os três: dois `asyncio.run`
+seguidos em RabbitMQ, Redis, Kafka e NATS, e a contagem de conexões no servidor
+em RabbitMQ e Redis. `AsyncQueueManager` tem os mesmos `auto_connect` e
+`reset()`.
+
+!!! tip "Fechar no fim de cada execução"
+    Um `asyncio.run` que acaba com a conexão do RabbitMQ aberta deixa no log
+    linhas como `Task was destroyed but it is pending!`, com ou sem
+    `auto_connect`. A mensagem já foi. Para não vê-las, termine cada execução
+    com `await mq.disconnect()`; o próximo `publish` conecta de novo.
+
+!!! warning "Conectar também consome"
+    `auto_connect` faz o `connect()` inteiro: se este processo registrou
+    funções com `@mq.on`, elas começam a receber mensagens. Em quem só publica,
+    não importe os consumidores.
+
+!!! note "Uma conexão por vez"
+    O broker guarda uma conexão só. Duas threads que publicam o tempo todo, cada
+    uma no seu event loop, tomariam a conexão uma da outra: dê um
+    `MessageBroker` a cada uma. Loop parado sem `close()` segura a conexão
+    antiga até ser fechado.
+
 ## Recapitulando
 
 - `@mq.on(canal)` com o evento anotado; `mq.lifespan()` em volta do processo.
@@ -244,3 +300,4 @@ execução, antes de sair do processo (`tests/queue/test_publisher.py`).
   tabela antes de subir a segunda réplica.
 - `kafka_from_settings` e `TaskQueue.from_settings` leem a configuração;
   `Publisher` prende canal e modelo.
+- `auto_connect=True` para publicar sem lifespan; `reset()` larga a conexão.

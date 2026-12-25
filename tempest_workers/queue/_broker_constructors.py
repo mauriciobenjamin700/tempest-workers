@@ -15,6 +15,8 @@ from tempest_workers.queue._broker_support import (
 )
 
 if TYPE_CHECKING:
+    from faststream.broker.core.usecase import BrokerUsecase
+
     from tempest_workers.queue.broker import MessageBroker
     from tempest_workers.queue.settings import KafkaSettingsLike
 
@@ -23,11 +25,38 @@ class _BrokerConstructorsMixin:
     """Transport constructors mixed into :class:`MessageBroker`."""
 
     @classmethod
+    def _wrap(
+        cls,
+        broker: BrokerUsecase[Any, Any],
+        *,
+        declare_topology: bool,
+        auto_connect: bool,
+    ) -> MessageBroker:
+        """Build the facade around ``broker``.
+
+        ``auto_connect`` is passed only when it is on, so a subclass whose
+        ``__init__`` predates it keeps working.
+
+        Args:
+            broker (BrokerUsecase[Any, Any]): The FastStream broker.
+            declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
+
+        Returns:
+            MessageBroker: The facade.
+        """
+        facade = cast("type[MessageBroker]", cls)
+        if auto_connect:
+            return facade(broker, declare_topology=declare_topology, auto_connect=True)
+        return facade(broker, declare_topology=declare_topology)
+
+    @classmethod
     def rabbitmq(
         cls,
         url: str,
         *,
         declare_topology: bool = True,
+        auto_connect: bool = False,
         prefetch: int | None = None,
         **options: Any,
     ) -> MessageBroker:
@@ -37,6 +66,7 @@ class _BrokerConstructorsMixin:
             url (str): AMQP URL, e.g.
                 ``"amqp://guest:guest@localhost:5672/"``.
             declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
             prefetch (int | None): Caps how many
                 unacknowledged messages the broker pushes to this
                 connection. Without a cap the broker delivers as fast as
@@ -54,9 +84,10 @@ class _BrokerConstructorsMixin:
         """
         _with_prefetch(options, prefetch, "default_channel")
         rabbit = _require("faststream.rabbit", "queue")
-        return cast("type[MessageBroker]", cls)(
+        return cls._wrap(
             rabbit.RabbitBroker(url, **options),
             declare_topology=declare_topology,
+            auto_connect=auto_connect,
         )
 
     @classmethod
@@ -65,6 +96,7 @@ class _BrokerConstructorsMixin:
         url: str,
         *,
         declare_topology: bool = True,
+        auto_connect: bool = False,
         **options: Any,
     ) -> MessageBroker:
         """Build a Redis-backed broker (``[queue-redis]`` extra).
@@ -72,6 +104,7 @@ class _BrokerConstructorsMixin:
         Args:
             url (str): Redis URL, e.g. ``"redis://localhost:6379/0"``.
             declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
             **options (Any): Extra keyword arguments forwarded to
                 ``faststream.redis.RedisBroker``.
 
@@ -79,9 +112,10 @@ class _BrokerConstructorsMixin:
             MessageBroker: A facade around a ``RedisBroker``.
         """
         redis = _require("faststream.redis", "queue-redis")
-        return cast("type[MessageBroker]", cls)(
+        return cls._wrap(
             redis.RedisBroker(url, **options),
             declare_topology=declare_topology,
+            auto_connect=auto_connect,
         )
 
     @classmethod
@@ -89,6 +123,7 @@ class _BrokerConstructorsMixin:
         cls,
         *bootstrap_servers: str,
         declare_topology: bool = True,
+        auto_connect: bool = False,
         **options: Any,
     ) -> MessageBroker:
         """Build a Kafka-backed broker (``[queue-kafka]`` extra).
@@ -104,6 +139,7 @@ class _BrokerConstructorsMixin:
         Args:
             *bootstrap_servers (str): One or more ``host:port`` seeds.
             declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
             **options (Any): Extra keyword arguments forwarded to
                 ``faststream.kafka.KafkaBroker``.
 
@@ -130,9 +166,10 @@ class _BrokerConstructorsMixin:
             if len(bootstrap_servers) != 1
             else bootstrap_servers[0]
         )
-        return cast("type[MessageBroker]", cls)(
+        return cls._wrap(
             kafka.KafkaBroker(servers, **options),
             declare_topology=declare_topology,
+            auto_connect=auto_connect,
         )
 
     @classmethod
@@ -141,6 +178,7 @@ class _BrokerConstructorsMixin:
         settings: KafkaSettingsLike,
         *,
         declare_topology: bool = True,
+        auto_connect: bool = False,
         **options: Any,
     ) -> MessageBroker:
         """Build the Kafka broker a settings object describes.
@@ -156,6 +194,7 @@ class _BrokerConstructorsMixin:
                 of that protocol, such as the ``KafkaSettings`` mixin of
                 ``tempest-fastapi-sdk`` or a service ``Settings`` composing it.
             declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
             **options (Any): Extra keyword arguments forwarded to
                 ``faststream.kafka.KafkaBroker``. A key that
                 ``settings.kafka_kwargs()`` also returns (``security``,
@@ -167,6 +206,7 @@ class _BrokerConstructorsMixin:
         return cls.kafka(
             *settings.KAFKA_BOOTSTRAP_SERVERS,
             declare_topology=declare_topology,
+            auto_connect=auto_connect,
             **{**settings.kafka_kwargs(), **options},
         )
 
@@ -176,6 +216,7 @@ class _BrokerConstructorsMixin:
         servers: str | list[str],
         *,
         declare_topology: bool = True,
+        auto_connect: bool = False,
         **options: Any,
     ) -> MessageBroker:
         """Build a NATS-backed broker (``[queue-nats]`` extra).
@@ -183,6 +224,7 @@ class _BrokerConstructorsMixin:
         Args:
             servers (str | list[str]): NATS server URL(s).
             declare_topology (bool): See :meth:`__init__`.
+            auto_connect (bool): See :meth:`__init__`.
             **options (Any): Extra keyword arguments forwarded to
                 ``faststream.nats.NatsBroker``.
 
@@ -190,7 +232,8 @@ class _BrokerConstructorsMixin:
             MessageBroker: A facade around a ``NatsBroker``.
         """
         nats = _require("faststream.nats", "queue-nats")
-        return cast("type[MessageBroker]", cls)(
+        return cls._wrap(
             nats.NatsBroker(servers, **options),
             declare_topology=declare_topology,
+            auto_connect=auto_connect,
         )

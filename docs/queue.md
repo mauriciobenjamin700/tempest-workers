@@ -14,6 +14,7 @@ Redis. O consumidor é uma função com `@mq.on(canal)`; quem publica chama
 | Para | Leia |
 | --- | --- |
 | escolher o transporte, tipar o evento, dividir as mensagens entre réplicas | [Broker e eventos tipados](recipes/broker.md) |
+| publicar de um script ou de uma task, sem lifespan | [Broker e eventos tipados](recipes/broker.md#publicar-sem-lifespan) |
 | tentar de novo com espera, guardar o que falhou, limitar a fila | [Retentativa e fila morta](recipes/topology.md) |
 | pular a mensagem que chega duas vezes, publicar sem perder | [Entrega repetida](recipes/dedup.md) |
 | parar o consumidor sem perder mensagem, ligar a mensagem à requisição | [Produção](recipes/production.md) |

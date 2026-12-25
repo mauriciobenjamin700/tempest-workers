@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from tempest_common.lifecycle import AsyncResourceLifecycle
 
-from tempest_workers.queue._broker_support import _close_failed_start
+from tempest_workers.queue._connection import _LoopConnectionMixin
 
 if TYPE_CHECKING:
     from faststream.broker.core.usecase import BrokerUsecase
@@ -39,7 +39,10 @@ def _require_faststream() -> Any:
     return faststream
 
 
-class AsyncQueueManager(AsyncResourceLifecycle["BrokerUsecase[Any, Any]"]):
+class AsyncQueueManager(
+    _LoopConnectionMixin,
+    AsyncResourceLifecycle["BrokerUsecase[Any, Any]"],
+):
     """Manage the lifecycle of an injected FastStream broker.
 
     A minimal wrapper: it wraps any FastStream broker (RabbitBroker,
@@ -77,40 +80,42 @@ class AsyncQueueManager(AsyncResourceLifecycle["BrokerUsecase[Any, Any]"]):
         broker (BrokerUsecase[Any, Any]): The wrapped broker instance.
     """
 
-    def __init__(self, broker: BrokerUsecase[Any, Any]) -> None:
+    def __init__(
+        self,
+        broker: BrokerUsecase[Any, Any],
+        *,
+        auto_connect: bool = False,
+    ) -> None:
         """Initialize the manager.
 
         Args:
             broker (BrokerUsecase[Any, Any]): A FastStream broker
                 instance. Construct it with whatever transport-specific
                 configuration the application needs.
+            auto_connect (bool): Whether :meth:`publish` connects by itself
+                when there is no connection on the running event loop. For a
+                process with no lifespan to call :meth:`connect` in: a task,
+                a script. Concurrent publishes share one connection. The
+                facade holds a single one, owned by the loop that opened it;
+                a publish from another loop closes it and opens its own, so
+                two threads that publish all the time need a facade each.
+                Connecting is the whole :meth:`connect`: it also starts the
+                consumers registered on the broker.
         """
         _require_faststream()
         self.broker: BrokerUsecase[Any, Any] = broker
-        self._started: bool = False
+        self._init_connection(auto_connect=auto_connect)
 
     async def connect(self) -> None:
         """Start the broker so subscribers and publishers are live.
 
         Safe to call multiple times — subsequent calls are no-ops while
-        the same broker is alive. A start that fails closes what it opened,
+        the same broker is alive, and concurrent ones open a single
+        connection. With ``auto_connect``, a connection opened on another
+        event loop is closed first. A start that fails closes what it opened,
         so it can be tried again.
         """
-        if self._started:
-            return
-        try:
-            await self.broker.start()
-        except BaseException:
-            await _close_failed_start(self.broker)
-            raise
-        self._started = True
-
-    async def disconnect(self) -> None:
-        """Stop the broker and release its connections."""
-        if not self._started:
-            return
-        await self.broker.stop()
-        self._started = False
+        await super().connect()
 
     async def publish(
         self,
@@ -131,12 +136,12 @@ class AsyncQueueManager(AsyncResourceLifecycle["BrokerUsecase[Any, Any]"]):
             (often ``None``; AMQP returns a confirmation when enabled).
 
         Raises:
-            RuntimeError: When :meth:`connect` was not called yet.
+            RuntimeError: When :meth:`connect` was not called yet and
+                ``auto_connect`` is off.
         """
-        if not self._started:
-            raise RuntimeError(
-                "AsyncQueueManager.connect() must be called before publishing.",
-            )
+        await self._ensure_connected(
+            "AsyncQueueManager.connect() must be called before publishing.",
+        )
         result: PublishResult = await self.broker.publish(message, *args, **kwargs)
         return result
 
@@ -163,42 +168,13 @@ class AsyncQueueManager(AsyncResourceLifecycle["BrokerUsecase[Any, Any]"]):
             BrokerUsecase[Any, Any]: The connected broker.
 
         Raises:
-            RuntimeError: When :meth:`connect` was not called yet.
+            RuntimeError: When :meth:`connect` was not called yet and
+                ``auto_connect`` is off.
         """
-        if not self._started:
-            raise RuntimeError(
-                "AsyncQueueManager.connect() must be called before use.",
-            )
+        await self._ensure_connected(
+            "AsyncQueueManager.connect() must be called before use.",
+        )
         yield self.broker
-
-    @property
-    def is_connected(self) -> bool:
-        """Return ``True`` once :meth:`connect` succeeded.
-
-        Returns:
-            bool: ``True`` while the broker is started.
-        """
-        return self._started
-
-    async def health_check(self, timeout: float = 2.0) -> bool:
-        """Report whether the broker connection is alive right now.
-
-        Delegates to the FastStream broker's own ``ping(timeout)``, so a
-        connection that dropped after :meth:`connect` reports ``False``.
-        Before :meth:`connect` (or after :meth:`disconnect`) it returns
-        ``False`` without touching the network.
-
-        Args:
-            timeout (float): Seconds the ping may take before it gives up
-                and reports ``False``.
-
-        Returns:
-            bool: ``True`` when the broker is started and its ping
-            answered within ``timeout``.
-        """
-        if not self._started:
-            return False
-        return bool(await self.broker.ping(timeout=timeout))
 
 
 __all__: list[str] = [

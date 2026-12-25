@@ -48,6 +48,15 @@ async def _close_failed_start(broker: Any) -> None:
     """
     with suppress(Exception):
         await broker.stop()
+    _forget_subscriptions(broker)
+
+
+def _forget_subscriptions(broker: Any) -> None:
+    """Clear the subscriptions a broker still holds after it stopped.
+
+    Args:
+        broker (Any): The FastStream broker.
+    """
     for subscriber in getattr(broker, "subscribers", ()):
         if getattr(subscriber, "subscription", None) is not None:
             subscriber.subscription = None
