@@ -82,6 +82,7 @@ descobre é o worker: veja
 | Para | Leia |
 | --- | --- |
 | tentar de novo, saber o que falhou de vez, cancelar, mostrar o progresso | [Confiabilidade das tarefas](recipes/tasks-reliability.md) |
+| limitar quantos jobs cada usuário tem na fila | [Limite por dono](recipes/slots.md) |
 | rodar num horário ou de tempos em tempos | [Tarefas periódicas](recipes/periodic.md) |
 | o worker e o agendador no ar, healthcheck, métricas | [Produção](recipes/production.md) |
 

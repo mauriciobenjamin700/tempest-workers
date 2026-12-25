@@ -54,6 +54,10 @@ Gerada das docstrings (em inglês). Voltar ao [índice da referência](../refere
 
 ::: tempest_workers.tasks.progress
 
+## `tempest_workers.tasks.slots`
+
+::: tempest_workers.tasks.slots
+
 ## `tempest_workers.tasks.stages`
 
 ::: tempest_workers.tasks.stages

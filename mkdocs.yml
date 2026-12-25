@@ -72,6 +72,7 @@ plugins:
               - Message queues: queue.md
             - Recipes:
               - Broker and typed events: recipes/broker.md
+              - Limit per owner: recipes/slots.md
               - Periodic tasks: recipes/periodic.md
               - Production: recipes/production.md
               - Repeated delivery: recipes/dedup.md
@@ -135,6 +136,7 @@ nav:
     - Broker e eventos tipados: recipes/broker.md
     - Confiabilidade das tarefas: recipes/tasks-reliability.md
     - Entrega repetida: recipes/dedup.md
+    - Limite por dono: recipes/slots.md
     - Produção: recipes/production.md
     - Retentativa e fila morta: recipes/topology.md
     - Tarefas periódicas: recipes/periodic.md

@@ -23,7 +23,7 @@ transport is an extra.
 | `queue-redis` | `faststream[redis]` | `MessageBroker.redis` |
 | `tasks` | `taskiq`, `taskiq-aio-pika` | `TaskQueue.rabbitmq`, `TaskQueue.memory` |
 | `tasks-redis` | `taskiq`, `taskiq-redis` | `TaskQueue.redis` |
-| `redis` | `redis` | `RedisSchedulerLock.from_url` |
+| `redis` | `redis` | `RedisSchedulerLock.from_url`, the client of `OwnerSlotLimiter` |
 | `prometheus` | `prometheus-client` | `TaskMetrics`, `QueueMetrics` |
 | `otel` | `opentelemetry-api` | trace context in the messages |
 | `all` | everything above | |
@@ -66,7 +66,7 @@ print(daily(3))  # 0 3 * * *
 | Subpackage | Main names |
 | --- | --- |
 | `tempest_workers.queue` | `MessageBroker`, `Publisher`, `Consumer`, `QueueSpec`, `retry_queues`, `MemoryDedupStore`, `RedisDedupStore`, `QueueMetrics` |
-| `tempest_workers.tasks` | `TaskQueue`, `TaskDef`, `RetryPolicy`, `DeadLetter`, `RedisSchedulerLock`, `HeartbeatLoop`, `QueueBacklogProbe`, `ProgressTracker`, `run_cancellable`, `CronEnum` |
+| `tempest_workers.tasks` | `TaskQueue`, `TaskDef`, `RetryPolicy`, `DeadLetter`, `RedisSchedulerLock`, `OwnerSlotLimiter`, `HeartbeatLoop`, `QueueBacklogProbe`, `ProgressTracker`, `run_cancellable`, `CronEnum` |
 | `tempest_workers.alerts` | `AlertingDeadLetterSink`, `dead_letter_alert` |
 
 The code moved from `tempest-fastapi-sdk`, with the same names. `JobStore`,

@@ -54,6 +54,10 @@ Generated from the docstrings. Back to the [reference index](../reference.md).
 
 ::: tempest_workers.tasks.progress
 
+## `tempest_workers.tasks.slots`
+
+::: tempest_workers.tasks.slots
+
 ## `tempest_workers.tasks.stages`
 
 ::: tempest_workers.tasks.stages

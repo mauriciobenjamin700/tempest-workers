@@ -82,6 +82,7 @@ worker is what finds out: see
 | To | Read |
 | --- | --- |
 | try again, know what failed for good, cancel, show the progress | [Task reliability](recipes/tasks-reliability.md) |
+| limit how many jobs each user has in the queue | [Limit per owner](recipes/slots.md) |
 | run at a time of day or every so often | [Periodic tasks](recipes/periodic.md) |
 | the worker and the scheduler up, healthcheck, metrics | [Production](recipes/production.md) |
 

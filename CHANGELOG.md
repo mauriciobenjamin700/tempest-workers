@@ -17,6 +17,11 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 - `MessageBroker.reset()` e `AsyncQueueManager.reset()`: esquecem a conexão
   atual, com limite de tempo e sem levantar o erro dela, mesmo com o event loop
   dela já fechado.
+- `OwnerSlotLimiter`: limite de jobs por dono no Redis, com um token por slot,
+  que expira sozinho pelo relógio do servidor; `renew` e `hold` para o job mais
+  longo que o prazo. `SlotLimiter` é o `Protocol` para um registro de jobs
+  depender ([tempest-fastapi-sdk#1218](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/1218),
+  `tests/tasks/test_slots_live.py`).
 
 ### Alterado
 
