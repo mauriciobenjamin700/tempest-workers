@@ -1,0 +1,194 @@
+[project]
+name = "tempest-workers"
+version = "0.1.0"
+description = "Message queues (FastStream) and background tasks (TaskIQ) without a web framework: typed events, retry topology, dead letters, deduplication, a leased scheduler, heartbeats and lag metrics."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Mauricio Benjamin" }]
+keywords = ["queue", "worker", "rabbitmq", "kafka", "redis", "taskiq", "faststream", "scheduler", "tempest"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pydantic :: 2",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Framework :: AsyncIO",
+    "Topic :: System :: Distributed Computing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+# No upper bounds: a cap here caps every consumer's lock. The floors are the
+# ones tempest-fastapi-sdk declares. The base install imports the three public
+# subpackages; each transport is an extra, imported when its constructor is
+# called.
+dependencies = [
+    "pydantic>=2.13.5",
+    "tempest-common>=0.7.1",
+]
+
+[project.optional-dependencies]
+# One extra per FastStream transport: `[queue]` installs the RabbitMQ client
+# only, so the other constructors of `MessageBroker` need their own client
+# library and their own extra to name in the install error.
+queue = ["faststream[rabbit]>=0.7.5"]
+# FastStream accepts `aiokafka>=0.9`, but every subscriber passes
+# `group_instance_id`, which `AIOKafkaConsumer` only takes from 0.10.0: under
+# 0.9.0 each Kafka consumer fails to start with a `TypeError`.
+queue-kafka = [
+    "faststream[kafka]>=0.7.5",
+    "aiokafka>=0.10.0",
+]
+queue-nats = ["faststream[nats]>=0.7.5"]
+queue-redis = ["faststream[redis]>=0.7.5"]
+tasks = [
+    "taskiq>=0.12.6",
+    "taskiq-aio-pika>=0.6.0",
+]
+tasks-redis = [
+    "taskiq>=0.12.6",
+    "taskiq-redis>=1.2.3",
+]
+# RedisSchedulerLock.from_url imports redis.asyncio; [tasks-redis] and
+# [queue-redis] already bring it. RedisDedupStore takes the caller's client.
+redis = ["redis>=8.1.0"]
+# TaskMetrics and QueueMetrics import prometheus_client when they are built.
+prometheus = ["prometheus-client>=0.26.0"]
+# Queue tracing reads the global tracer provider and propagator, so the API
+# is enough here; the application installs the SDK and the exporter.
+otel = ["opentelemetry-api>=1.44.0"]
+all = [
+    "faststream[rabbit,kafka,nats,redis]>=0.7.5",
+    "aiokafka>=0.10.0",
+    "taskiq>=0.12.6",
+    "taskiq-aio-pika>=0.6.0",
+    "taskiq-redis>=1.2.3",
+    "redis>=8.1.0",
+    "prometheus-client>=0.26.0",
+    "opentelemetry-api>=1.44.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/mauriciobenjamin700/tempest-workers"
+Documentation = "https://mauriciobenjamin700.github.io/tempest-workers/"
+Repository = "https://github.com/mauriciobenjamin700/tempest-workers"
+Changelog = "https://github.com/mauriciobenjamin700/tempest-workers/blob/main/CHANGELOG.md"
+
+[build-system]
+# Floor and cap as in tempest-fastapi-sdk (#436 there): the backend that
+# builds a release is pinned to a major someone built with on purpose.
+requires = ["hatchling>=1.32.4,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+exclude = [".claude", ".agent-*.md", "CLAUDE.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["tempest_workers"]
+exclude = ["**/CLAUDE.md"]
+
+[dependency-groups]
+dev = [
+    "fakeredis>=2.42.0",
+    "lupa>=2.8",
+    "mypy>=2.3.1",
+    "opentelemetry-sdk>=1.44.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-timeout>=2.4.0",
+    "pytest-xdist>=3.8.0",
+    "pyyaml>=6.0.3",
+    "ruff>=0.16.5",
+    "tempest-common[email]>=0.7.1",
+    "types-pyyaml>=6.0.12",
+]
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.7.7",
+    "mkdocstrings[python]>=1.0.6",
+    "pymdown-extensions>=11.0.2",
+    "mkdocs-static-i18n>=1.3.1",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = [".", "tests"]
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "N", "SIM", "RUF", "ANN"]
+ignore = [
+    "B008",
+    "B006",
+    # Same reasons as tempest-fastapi-sdk: PEP 695 class generics change
+    # variance, and `type X = ...` aliases change what pydantic emits.
+    "UP046",
+    "UP040",
+    # `Any` is a legitimate annotation; the rule is that things are annotated.
+    "ANN401",
+    "ANN002",
+    "ANN003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"**/__init__.py" = ["F401"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+plugins = ["pydantic.mypy", "tempest_common.mypy"]
+
+[tool.pydantic-mypy]
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = ["faststream.*", "taskiq_redis", "taskiq_redis.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "-n",
+    "auto",
+    "-m",
+    "not docker",
+]
+markers = [
+    "docker: starts a real broker container; opt-in, needs a running daemon (make test-docker)",
+]
+timeout = 300
+timeout_method = "thread"
