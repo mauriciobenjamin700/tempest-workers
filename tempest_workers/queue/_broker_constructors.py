@@ -7,7 +7,7 @@ for one transport, importing it lazily so each extra stays optional.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Self
 
 from tempest_workers.queue._broker_support import (
     _require,
@@ -17,7 +17,6 @@ from tempest_workers.queue._broker_support import (
 if TYPE_CHECKING:
     from faststream.broker.core.usecase import BrokerUsecase
 
-    from tempest_workers.queue.broker import MessageBroker
     from tempest_workers.queue.settings import KafkaSettingsLike
 
 
@@ -31,7 +30,7 @@ class _BrokerConstructorsMixin:
         *,
         declare_topology: bool,
         auto_connect: bool,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build the facade around ``broker``.
 
         ``auto_connect`` is passed only when it is on, so a subclass whose
@@ -43,12 +42,15 @@ class _BrokerConstructorsMixin:
             auto_connect (bool): See :meth:`__init__`.
 
         Returns:
-            MessageBroker: The facade.
+            Self: The facade, of the class it was called on.
         """
-        facade = cast("type[MessageBroker]", cls)
-        if auto_connect:
-            return facade(broker, declare_topology=declare_topology, auto_connect=True)
-        return facade(broker, declare_topology=declare_topology)
+        build: Any = cls
+        facade: Self = (
+            build(broker, declare_topology=declare_topology, auto_connect=True)
+            if auto_connect
+            else build(broker, declare_topology=declare_topology)
+        )
+        return facade
 
     @classmethod
     def rabbitmq(
@@ -59,7 +61,7 @@ class _BrokerConstructorsMixin:
         auto_connect: bool = False,
         prefetch: int | None = None,
         **options: Any,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build a RabbitMQ-backed broker (``[queue]`` extra).
 
         Args:
@@ -80,7 +82,7 @@ class _BrokerConstructorsMixin:
                 ``faststream.rabbit.RabbitBroker``.
 
         Returns:
-            MessageBroker: A facade around a ``RabbitBroker``.
+            Self: A facade around a ``RabbitBroker``.
         """
         _with_prefetch(options, prefetch, "default_channel")
         rabbit = _require("faststream.rabbit", "queue")
@@ -98,7 +100,7 @@ class _BrokerConstructorsMixin:
         declare_topology: bool = True,
         auto_connect: bool = False,
         **options: Any,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build a Redis-backed broker (``[queue-redis]`` extra).
 
         Args:
@@ -109,7 +111,7 @@ class _BrokerConstructorsMixin:
                 ``faststream.redis.RedisBroker``.
 
         Returns:
-            MessageBroker: A facade around a ``RedisBroker``.
+            Self: A facade around a ``RedisBroker``.
         """
         redis = _require("faststream.redis", "queue-redis")
         return cls._wrap(
@@ -125,7 +127,7 @@ class _BrokerConstructorsMixin:
         declare_topology: bool = True,
         auto_connect: bool = False,
         **options: Any,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build a Kafka-backed broker (``[queue-kafka]`` extra).
 
         Kafka has no queues: a channel is a **topic**, and who gets a copy
@@ -144,7 +146,7 @@ class _BrokerConstructorsMixin:
                 ``faststream.kafka.KafkaBroker``.
 
         Returns:
-            MessageBroker: A facade around a ``KafkaBroker``.
+            Self: A facade around a ``KafkaBroker``.
 
         Raises:
             ValueError: When no seed is given. FastStream accepts the empty
@@ -180,7 +182,7 @@ class _BrokerConstructorsMixin:
         declare_topology: bool = True,
         auto_connect: bool = False,
         **options: Any,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build the Kafka broker a settings object describes.
 
         The seeds are positional on :meth:`kafka` and the rest comes from
@@ -201,7 +203,7 @@ class _BrokerConstructorsMixin:
                 ``client_id``) wins over the settings.
 
         Returns:
-            MessageBroker: A facade around a ``KafkaBroker``.
+            Self: A facade around a ``KafkaBroker``.
         """
         return cls.kafka(
             *settings.KAFKA_BOOTSTRAP_SERVERS,
@@ -218,7 +220,7 @@ class _BrokerConstructorsMixin:
         declare_topology: bool = True,
         auto_connect: bool = False,
         **options: Any,
-    ) -> MessageBroker:
+    ) -> Self:
         """Build a NATS-backed broker (``[queue-nats]`` extra).
 
         Args:
@@ -229,7 +231,7 @@ class _BrokerConstructorsMixin:
                 ``faststream.nats.NatsBroker``.
 
         Returns:
-            MessageBroker: A facade around a ``NatsBroker``.
+            Self: A facade around a ``NatsBroker``.
         """
         nats = _require("faststream.nats", "queue-nats")
         return cls._wrap(

@@ -20,7 +20,7 @@ from __future__ import annotations
 import time
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Protocol, Self, TypeVar, cast
 from uuid import uuid4
 
 from tempest_common.lifecycle import AsyncResourceLifecycle
@@ -793,7 +793,7 @@ class MessageBroker(
         self._declared_exchanges.clear()
 
     @asynccontextmanager
-    async def lifespan(self) -> AsyncGenerator[MessageBroker, None]:
+    async def lifespan(self) -> AsyncGenerator[Self, None]:
         """Connect on entry, disconnect on exit, yielding this facade.
 
         In a web app, enter it once in the application lifespan.
@@ -807,7 +807,7 @@ class MessageBroker(
         finally:
             await self.disconnect()
 
-    async def broker_dependency(self) -> AsyncIterator[MessageBroker]:
+    async def broker_dependency(self) -> AsyncIterator[Self]:
         """Yield this connected facade, e.g. to FastAPI's ``Depends``.
 
         Yields:

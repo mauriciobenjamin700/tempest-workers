@@ -29,6 +29,7 @@ from typing import (
     Literal,
     ParamSpec,
     Protocol,
+    Self,
     TypeVar,
     overload,
     runtime_checkable,
@@ -621,7 +622,7 @@ class TaskQueue(
         scheduler_lock: SchedulerLock | None = None,
         lease_name: str | None = None,
         lease_ttl_seconds: float = DEFAULT_LOCK_TTL_SECONDS,
-    ) -> AsyncGenerator[TaskQueue, None]:
+    ) -> AsyncGenerator[Self, None]:
         """Connect on entry, disconnect on exit — and optionally schedule.
 
         Plugs into a web app's lifespan, removing the second process from a

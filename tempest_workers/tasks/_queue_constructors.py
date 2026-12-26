@@ -11,7 +11,7 @@ import logging
 import re
 from collections.abc import Sequence
 from datetime import timedelta
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from tempest_workers.tasks._queue_support import (
     DEFAULT_RESULT_PREFIX,
@@ -39,6 +39,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("tempest_workers.tasks")
 
+_QueueT = TypeVar("_QueueT")
+
 _SCHEME: re.Pattern[str] = re.compile(r"[a-z][a-z0-9+.-]*")
 """What a URL scheme may look like (RFC 3986), already in lower case."""
 
@@ -61,7 +63,7 @@ class _TaskQueueConstructorsMixin:
         *,
         resources: Sequence[LifecycleResource] = (),
         **options: Any,
-    ) -> TaskQueue:
+    ) -> Self:
         """Build a RabbitMQ-backed task queue (``[tasks]`` extra).
 
         Args:
@@ -73,7 +75,7 @@ class _TaskQueueConstructorsMixin:
                 ``taskiq_aio_pika.AioPikaBroker``.
 
         Returns:
-            TaskQueue: A facade around an ``AioPikaBroker``.
+            Self: A facade around an ``AioPikaBroker``.
 
         Raises:
             ImportError: When the ``[tasks]`` extra is not installed, so
@@ -87,9 +89,9 @@ class _TaskQueueConstructorsMixin:
                 "RabbitMQ tasks require the optional [tasks] extra. "
                 "Install with: pip install tempest-workers[tasks]",
             ) from exc
-        return cast("type[TaskQueue]", cls)(
-            AioPikaBroker(url, **options), resources=resources
-        )
+        build: Any = cls
+        queue: Self = build(AioPikaBroker(url, **options), resources=resources)
+        return queue
 
     @classmethod
     def redis(
@@ -103,7 +105,7 @@ class _TaskQueueConstructorsMixin:
         resources: Sequence[LifecycleResource] = (),
         stale_consumer_idle: timedelta | None = DEFAULT_STALE_CONSUMER_IDLE,
         **options: Any,
-    ) -> TaskQueue:
+    ) -> Self:
         """Build a Redis-backed task queue (``[tasks-redis]`` extra).
 
         Args:
@@ -146,7 +148,7 @@ class _TaskQueueConstructorsMixin:
                 two knobs above are named parameters.
 
         Returns:
-            TaskQueue: A facade around a Redis stream broker, carrying
+            Self: A facade around a Redis stream broker, carrying
             the URL its scheduler lease can be derived from — see
             :meth:`lifespan`.
 
@@ -181,10 +183,12 @@ class _TaskQueueConstructorsMixin:
                     result_serializer=result_serializer,
                 ),
             )
-        queue = cast("type[TaskQueue]", cls)(broker, resources=resources, lock_url=url)
+        build: Any = cls
+        queue: Self = build(broker, resources=resources, lock_url=url)
         if cleaner is not None:
-            queue.on_startup(cleaner.start)
-            queue.on_shutdown(cleaner.stop)
+            hooks = cast("TaskQueue", queue)
+            hooks.on_startup(cleaner.start)
+            hooks.on_shutdown(cleaner.stop)
         return queue
 
     @staticmethod
@@ -223,7 +227,7 @@ class _TaskQueueConstructorsMixin:
         result_serializer: ResultSerializer = DEFAULT_RESULT_SERIALIZER,
         resources: Sequence[LifecycleResource] = (),
         **options: Any,
-    ) -> TaskQueue:
+    ) -> Self:
         """Build the queue the settings describe, transport included.
 
         The branch this replaces was written once per service, and each
@@ -287,7 +291,7 @@ class _TaskQueueConstructorsMixin:
                 selected broker.
 
         Returns:
-            TaskQueue: A facade over the transport the URL scheme names —
+            Self: A facade over the transport the URL scheme names —
             ``redis``/``rediss`` for Redis Streams, ``amqp``/``amqps``
             for RabbitMQ, and the in-memory broker for an empty URL.
 
@@ -356,7 +360,7 @@ class _TaskQueueConstructorsMixin:
                 else results
             )
             if isinstance(result_url, str) and result_url:
-                queue._attach_redis_results(
+                cast("TaskQueue", queue)._attach_redis_results(
                     result_url,
                     result_ttl_seconds=cls._result_ttl(settings, result_ttl_seconds),
                     result_prefix=prefix,
@@ -376,7 +380,7 @@ class _TaskQueueConstructorsMixin:
         )
 
     @staticmethod
-    def _with_settings_heartbeat(queue: TaskQueue, settings: object) -> TaskQueue:
+    def _with_settings_heartbeat(queue: _QueueT, settings: object) -> _QueueT:
         """Enable the heartbeat the settings ask for, if any.
 
         The three heartbeat fields are read with ``getattr`` and a default,
@@ -384,12 +388,12 @@ class _TaskQueueConstructorsMixin:
         object with only its four members builds a queue without heartbeat.
 
         Args:
-            queue (TaskQueue): The queue :meth:`from_settings` built.
+            queue (_QueueT): The queue :meth:`from_settings` built.
             settings (object): The settings object; the three heartbeat
                 fields are optional on it.
 
         Returns:
-            TaskQueue: ``queue``, with the heartbeat enabled when either
+            _QueueT: ``queue``, with the heartbeat enabled when either
             file setting is non-empty.
         """
         worker_file: str = str(
@@ -407,7 +411,7 @@ class _TaskQueueConstructorsMixin:
                 int(DEFAULT_HEARTBEAT_EVERY.total_seconds()),
             )
         )
-        queue.enable_heartbeat(
+        cast("TaskQueue", queue).enable_heartbeat(
             worker_file=worker_file or None,
             scheduler_file=scheduler_file or None,
             every=timedelta(seconds=seconds),
@@ -462,7 +466,7 @@ class _TaskQueueConstructorsMixin:
         cls,
         *,
         resources: Sequence[LifecycleResource] = (),
-    ) -> TaskQueue:
+    ) -> Self:
         """Build an in-memory task queue for tests.
 
         The task runs in this process, so tests need no worker and no
@@ -480,9 +484,9 @@ class _TaskQueueConstructorsMixin:
                 startup and closed on shutdown — see :meth:`use`.
 
         Returns:
-            TaskQueue: A facade around ``taskiq.InMemoryBroker``.
+            Self: A facade around ``taskiq.InMemoryBroker``.
         """
         taskiq = _require_taskiq()
-        return cast("type[TaskQueue]", cls)(
-            taskiq.InMemoryBroker(), resources=resources
-        )
+        build: Any = cls
+        queue: Self = build(taskiq.InMemoryBroker(), resources=resources)
+        return queue
