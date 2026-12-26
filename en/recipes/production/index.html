@@ -1428,7 +1428,9 @@ state. On Kubernetes, use the same command in a <code>livenessProbe</code>.</p>
   port, and TaskIQ restarts it over and over.</li>
 <li>The consumer measures with <code>QueueMetrics</code>
   (<a href="../../queue/#measuring-the-consumer">Message queues</a>). The size of the task
-  queue comes from <code>QueueBacklogProbe</code> (<a href="../../reference/tasks/">reference</a>).</li>
+  queue comes from <code>QueueBacklogProbe</code> (<a href="../../reference/tasks/">reference</a>).
+  With <code>history=True</code>, each reading also goes to the sink's <code>record()</code>, to keep the
+  mean and the peak per window; there the value is the reading, not milliseconds.</li>
 </ul>
 <h2 id="following-a-message">Following a message<a class="headerlink" href="#following-a-message" title="Permanent link">&para;</a></h2>
 <p><code>mq.enable_tracing()</code> creates an OpenTelemetry span for each consumed message,

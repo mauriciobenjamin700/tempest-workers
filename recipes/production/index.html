@@ -1428,7 +1428,9 @@ para esse estado. No Kubernetes, use o mesmo comando num <code>livenessProbe</co
   porta, e o TaskIQ o reinicia sem parar.</li>
 <li>O consumidor mede com <code>QueueMetrics</code>
   (<a href="../../queue/#medir-o-consumo">Filas de mensagens</a>). O tamanho da fila de
-  tarefas vem do <code>QueueBacklogProbe</code> (<a href="../../reference/tasks/">referência</a>).</li>
+  tarefas vem do <code>QueueBacklogProbe</code> (<a href="../../reference/tasks/">referência</a>).
+  Com <code>history=True</code>, cada leitura vai também para o <code>record()</code> do sink, para guardar
+  média e pico por janela; ali o valor é a leitura, não milissegundos.</li>
 </ul>
 <h2 id="seguir-uma-mensagem">Seguir uma mensagem<a class="headerlink" href="#seguir-uma-mensagem" title="Permanent link">&para;</a></h2>
 <p><code>mq.enable_tracing()</code> cria um span do OpenTelemetry para cada mensagem

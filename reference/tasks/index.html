@@ -7907,7 +7907,7 @@ is up.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">scheduler_lock</span><span class="p">:</span> <span class="n">SchedulerLock</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">lease_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">lease_ttl_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_LOCK_TTL_SECONDS</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">TaskQueue</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">Self</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -8043,7 +8043,7 @@ that is shorter.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>TaskQueue</code></td>            <td>
-                  <code><span title="collections.abc.AsyncGenerator">AsyncGenerator</span>[<a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a>, None]</code>
+                  <code><span title="collections.abc.AsyncGenerator">AsyncGenerator</span>[<span title="typing.Self">Self</span>, None]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9243,7 +9243,7 @@ exactly one replica runs the loop.</p>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">resources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LifecycleResource</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TaskQueue</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -9327,8 +9327,8 @@ worker opens on startup and closes on shutdown — see
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>TaskQueue</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+<td><code>Self</code></td>            <td>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9391,7 +9391,7 @@ worker opens on startup and closes on shutdown — see
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">stale_consumer_idle</span><span class="p">:</span> <span class="n">timedelta</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DEFAULT_STALE_CONSUMER_IDLE</span><span class="p">,</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TaskQueue</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -9591,8 +9591,8 @@ two knobs above are named parameters.</p>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>TaskQueue</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+<td><code>Self</code></td>            <td>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9602,7 +9602,7 @@ two knobs above are named parameters.</p>
           </tr>
           <tr class="doc-section-item">
 <td></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9612,7 +9612,7 @@ two knobs above are named parameters.</p>
           </tr>
           <tr class="doc-section-item">
 <td></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9672,7 +9672,7 @@ two knobs above are named parameters.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">result_serializer</span><span class="p">:</span> <span class="n">ResultSerializer</span> <span class="o">=</span> <span class="n">DEFAULT_RESULT_SERIALIZER</span><span class="p">,</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">resources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LifecycleResource</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TaskQueue</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -9870,8 +9870,8 @@ selected broker.</p>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>TaskQueue</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+<td><code>Self</code></td>            <td>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9881,7 +9881,7 @@ selected broker.</p>
           </tr>
           <tr class="doc-section-item">
 <td></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9891,7 +9891,7 @@ selected broker.</p>
           </tr>
           <tr class="doc-section-item">
 <td></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -9965,7 +9965,7 @@ project pinned to <code>[tasks-redis]</code> still reading the
 <a href="#tempest_workers.tasks.queue.TaskQueue.memory" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">memory</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span> <span class="n">resources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LifecycleResource</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TaskQueue</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -10024,8 +10024,8 @@ startup and closed on shutdown — see :meth:<code>use</code>.</p>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>TaskQueue</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="TaskQueue (tempest_workers.tasks.queue.TaskQueue)" href="#tempest_workers.tasks.queue.TaskQueue">TaskQueue</a></code>
+<td><code>Self</code></td>            <td>
+                  <code><span title="typing.Self">Self</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -16160,7 +16160,10 @@ planned; a failing sink is reported by
 last minutes, give it a
 :class:<code>~tempest_common.metrics.RedisLatencyStore</code> built with
 <code>gauge_history_s</code> and read
-:meth:<code>~tempest_common.metrics.RedisLatencyStore.gauge_history</code>.</p>
+:meth:<code>~tempest_common.metrics.RedisLatencyStore.gauge_history</code>. For
+the mean and the maximum per window over months, pass <code>history=True</code>:
+each reading also goes to <code>sink.record</code>, where a latency rollup keeps
+them.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -16192,6 +16195,17 @@ last minutes, give it a
             <td>
               <div class="doc-md-description">
                 <p>Seconds between two probes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_workers.tasks.backlog.QueueBacklogProbe.history">history</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether each reading also goes to <code>sink.record</code>.</p>
               </div>
             </td>
           </tr>
