@@ -6,6 +6,8 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-26
+
 ### Adicionado
 
 - `auto_connect=True` em `MessageBroker` (e nos construtores `rabbitmq`,
