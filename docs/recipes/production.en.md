@@ -188,6 +188,8 @@ def expose_metrics() -> None:
 - The consumer measures with `QueueMetrics`
   ([Message queues](../queue.md#measuring-the-consumer)). The size of the task
   queue comes from `QueueBacklogProbe` ([reference](../reference/tasks.md)).
+  With `history=True`, each reading also goes to the sink's `record()`, to keep the
+  mean and the peak per window; there the value is the reading, not milliseconds.
 
 ## Following a message
 

@@ -190,6 +190,8 @@ def expose_metrics() -> None:
 - O consumidor mede com `QueueMetrics`
   ([Filas de mensagens](../queue.md#medir-o-consumo)). O tamanho da fila de
   tarefas vem do `QueueBacklogProbe` ([referência](../reference/tasks.md)).
+  Com `history=True`, cada leitura vai também para o `record()` do sink, para guardar
+  média e pico por janela; ali o valor é a leitura, não milissegundos.
 
 ## Seguir uma mensagem
 
