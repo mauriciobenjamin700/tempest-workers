@@ -6,6 +6,21 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-26
+
+### Adicionado
+
+- `QueueBacklogProbe(history=True)`: passa cada leitura também ao
+  `sink.record()`, para um rollup guardar média e máximo da fila por janela. O
+  padrão continua só com gauges
+  (`tests/tasks/test_backlog.py::TestRedisStreams::test_history_also_records_each_reading`).
+
+### Alterado
+
+- Os construtores e o `lifespan()` de `TaskQueue` e `MessageBroker` são anotados
+  com `Self`: numa subclasse, o type-checker vê a subclasse, que é o que eles já
+  devolviam (`tests/test_subclass_constructors.py`).
+
 ## [0.2.0] — 2026-12-26
 
 ### Adicionado
