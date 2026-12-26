@@ -515,6 +515,8 @@
       
         
       
+        
+      
     
     
     
@@ -575,6 +577,34 @@
     
   
     Broker and typed events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recipes/slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limit per owner
   
 
     
@@ -1209,6 +1239,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tempest_workers.queue.broker.MessageBroker.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tempest_workers.queue.broker.MessageBroker.health_check" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2512,17 +2553,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        disconnect
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#tempest_workers.queue.manager.AsyncQueueManager.publish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2549,6 +2579,28 @@
     <span class="md-ellipsis">
       
         broker_dependency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        disconnect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_workers.queue.manager.AsyncQueueManager.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
       
     </span>
   </a>
@@ -2902,6 +2954,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tempest_workers.queue.broker.MessageBroker.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tempest_workers.queue.broker.MessageBroker.health_check" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4205,17 +4268,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        disconnect
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#tempest_workers.queue.manager.AsyncQueueManager.publish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4242,6 +4294,28 @@
     <span class="md-ellipsis">
       
         broker_dependency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        disconnect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_workers.queue.manager.AsyncQueueManager.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
       
     </span>
   </a>
@@ -4515,7 +4589,7 @@ NATS <code>PubAck | None</code>, Redis <code>int | bytes</code>).</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="tempest_workers.queue._broker_constructors._BrokerConstructorsMixin">_BrokerConstructorsMixin</span></code>, <code><span title="tempest_workers.queue._broker_reliability._BrokerReliabilityMixin">_BrokerReliabilityMixin</span></code>, <code><span title="tempest_common.lifecycle.AsyncResourceLifecycle">AsyncResourceLifecycle</span>[&#39;MessageBroker&#39;]</code></p>
+              Bases: <code><span title="tempest_workers.queue._broker_constructors._BrokerConstructorsMixin">_BrokerConstructorsMixin</span></code>, <code><span title="tempest_workers.queue._broker_reliability._BrokerReliabilityMixin">_BrokerReliabilityMixin</span></code>, <code><span title="tempest_workers.queue._connection._LoopConnectionMixin">_LoopConnectionMixin</span></code>, <code><span title="tempest_common.lifecycle.AsyncResourceLifecycle">AsyncResourceLifecycle</span>[&#39;MessageBroker&#39;]</code></p>
 
 
 
@@ -4729,6 +4803,8 @@ injected broker as well as for one built by a constructor.</p>
     <div class="doc doc-contents ">
 
         <p>Return <code>True</code> once :meth:<code>connect</code> has succeeded.</p>
+<p>With <code>auto_connect</code>, a connection whose event loop was closed does
+not count.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -5283,7 +5359,8 @@ to measure the publish-to-consume lag.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When :meth:<code>connect</code> has not been called yet.</p>
+                <p>When :meth:<code>connect</code> has not been called yet and
+<code>auto_connect</code> is off.</p>
               </div>
             </td>
           </tr>
@@ -5685,7 +5762,9 @@ transport cannot express.</p>
         <p>Return a reusable publisher bound to <code>channel</code>.</p>
 <p>Useful to declare a typed outbound endpoint once and call it
 many times, and so the channel shows up in FastStream's AsyncAPI
-docs. The returned object is called as <code>await pub.publish(msg)</code>.</p>
+docs. The returned object is called as <code>await pub.publish(msg)</code>.
+It is FastStream's own, so <code>auto_connect</code> does not reach it; the
+one from :meth:<code>publisher_for</code> publishes through this facade.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5984,7 +6063,9 @@ the transport cannot honor.</p>
 
         <p>Start the broker so consumers and publishers go live.</p>
 <p>Idempotent — safe to call from the FastAPI lifespan and again
-elsewhere; extra calls are no-ops while the broker is alive.</p>
+elsewhere; extra calls are no-ops while the broker is alive, and
+concurrent ones open a single connection. With <code>auto_connect</code>, a
+connection opened on another event loop is closed first.</p>
 <p>On RabbitMQ the connection is opened and :meth:<code>declare_topology</code>
 runs <strong>before</strong> the subscribers start. The other order left a
 window in which a consumer was already receiving and its
@@ -6134,8 +6215,73 @@ connection that is gone.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When :meth:<code>connect</code> has not been called yet.</p>
+                <p>When :meth:<code>connect</code> has not been called yet and
+<code>auto_connect</code> is off.</p>
               </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_workers.queue.broker.MessageBroker.reset" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reset</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_workers.queue.broker.MessageBroker.reset" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">reset</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_RESET_TIMEOUT_SECONDS</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Forget the current connection, whatever state it is in.</p>
+<p>The next :meth:<code>connect</code>, or the next <code>publish</code> with
+<code>auto_connect</code>, opens a new one. Unlike :meth:<code>disconnect</code> it does
+not raise when the old connection refuses to close, and it works when
+the event loop that opened it is already closed. A loop still running
+in another thread closes its own connection. A no-op when there is
+none.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>timeout</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seconds the old connection may take to close
+before it is abandoned.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="tempest_workers.queue._connection.DEFAULT_RESET_TIMEOUT_SECONDS">DEFAULT_RESET_TIMEOUT_SECONDS</span></code>
             </td>
           </tr>
       </tbody>
@@ -6170,8 +6316,10 @@ connection state, Redis sends a <code>PING</code> and Kafka asks the
 cluster for its metadata. A connection that dropped after
 :meth:<code>connect</code> therefore reports <code>False</code>. Before
 :meth:<code>connect</code> (or after :meth:<code>disconnect</code>) it returns
-<code>False</code> without touching the network. Wire it into a readiness
-probe of your web app, with a <code>timeout</code> below that probe's own.</p>
+<code>False</code> without touching the network, and so does it, with
+<code>auto_connect</code>, on a loop other than the connection's: asking never
+connects. Wire it into a readiness probe of your web app, with a
+<code>timeout</code> below that probe's own.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6747,7 +6895,8 @@ from.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When :meth:<code>connect</code> has not been called yet.</p>
+                <p>When :meth:<code>connect</code> has not been called yet and
+<code>auto_connect</code> is off.</p>
               </div>
             </td>
           </tr>
@@ -6786,9 +6935,10 @@ queue or the origin queue does not exist. Nothing is read.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">declare_topology</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">prefetch</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">auto_connect</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">prefetch</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6838,6 +6988,22 @@ queue or the origin queue does not exist. Nothing is read.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>auto_connect</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>See :meth:<code>__init__</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -6928,8 +7094,9 @@ lot is redelivered. Per-consumer overrides go on
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">declare_topology</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">auto_connect</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6978,6 +7145,22 @@ lot is redelivered. Per-consumer overrides go on
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>auto_connect</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>See :meth:<code>__init__</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -7043,8 +7226,9 @@ lot is redelivered. Per-consumer overrides go on
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kafka</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="n">bootstrap_servers</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">declare_topology</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">auto_connect</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7100,6 +7284,22 @@ are read in the order they were written.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>auto_connect</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>See :meth:<code>__init__</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -7193,8 +7393,9 @@ which carries every setting but the positional seeds.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">settings</span><span class="p">:</span> <span class="n">KafkaSettingsLike</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">declare_topology</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">auto_connect</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7250,6 +7451,22 @@ of that protocol, such as the <code>KafkaSettings</code> mixin of
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>auto_connect</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>See :meth:<code>__init__</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -7318,8 +7535,9 @@ of that protocol, such as the <code>KafkaSettings</code> mixin of
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">servers</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">declare_topology</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">auto_connect</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MessageBroker</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7368,6 +7586,22 @@ of that protocol, such as the <code>KafkaSettings</code> mixin of
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>auto_connect</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>See :meth:<code>__init__</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -15167,7 +15401,7 @@ entries.</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="tempest_common.lifecycle.AsyncResourceLifecycle">AsyncResourceLifecycle</span>[&#39;BrokerUsecase[Any, Any]&#39;]</code></p>
+              Bases: <code><span title="tempest_workers.queue._connection._LoopConnectionMixin">_LoopConnectionMixin</span></code>, <code><span title="tempest_common.lifecycle.AsyncResourceLifecycle">AsyncResourceLifecycle</span>[&#39;BrokerUsecase[Any, Any]&#39;]</code></p>
 
 
 
@@ -15261,7 +15495,9 @@ await queue.disconnect()
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> once :meth:<code>connect</code> succeeded.</p>
+        <p>Return <code>True</code> once :meth:<code>connect</code> has succeeded.</p>
+<p>With <code>auto_connect</code>, a connection whose event loop was closed does
+not count.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -15312,32 +15548,10 @@ await queue.disconnect()
 
         <p>Start the broker so subscribers and publishers are live.</p>
 <p>Safe to call multiple times — subsequent calls are no-ops while
-the same broker is alive. A start that fails closes what it opened,
+the same broker is alive, and concurrent ones open a single
+connection. With <code>auto_connect</code>, a connection opened on another
+event loop is closed first. A start that fails closes what it opened,
 so it can be tried again.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">disconnect</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-async"><code>async</code></small>
-  </span>
-
-<a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">disconnect</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Stop the broker and release its connections.</p>
 
 
     </div>
@@ -15478,7 +15692,8 @@ exchange, topic, etc.).</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When :meth:<code>connect</code> was not called yet.</p>
+                <p>When :meth:<code>connect</code> was not called yet and
+<code>auto_connect</code> is off.</p>
               </div>
             </td>
           </tr>
@@ -15599,8 +15814,97 @@ in the application lifespan.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When :meth:<code>connect</code> was not called yet.</p>
+                <p>When :meth:<code>connect</code> was not called yet and
+<code>auto_connect</code> is off.</p>
               </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">disconnect</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_workers.queue.manager.AsyncQueueManager.disconnect" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">disconnect</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Stop the broker and release its connections.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_workers.queue.manager.AsyncQueueManager.reset" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reset</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_workers.queue.manager.AsyncQueueManager.reset" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">reset</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_RESET_TIMEOUT_SECONDS</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Forget the current connection, whatever state it is in.</p>
+<p>The next :meth:<code>connect</code>, or the next <code>publish</code> with
+<code>auto_connect</code>, opens a new one. Unlike :meth:<code>disconnect</code> it does
+not raise when the old connection refuses to close, and it works when
+the event loop that opened it is already closed. A loop still running
+in another thread closes its own connection. A no-op when there is
+none.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>timeout</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seconds the old connection may take to close
+before it is abandoned.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="tempest_workers.queue._connection.DEFAULT_RESET_TIMEOUT_SECONDS">DEFAULT_RESET_TIMEOUT_SECONDS</span></code>
             </td>
           </tr>
       </tbody>
@@ -15629,10 +15933,16 @@ in the application lifespan.</p>
     <div class="doc doc-contents ">
 
         <p>Report whether the broker connection is alive right now.</p>
-<p>Delegates to the FastStream broker's own <code>ping(timeout)</code>, so a
-connection that dropped after :meth:<code>connect</code> reports <code>False</code>.
-Before :meth:<code>connect</code> (or after :meth:<code>disconnect</code>) it returns
-<code>False</code> without touching the network.</p>
+<p>Delegates to the FastStream broker's own <code>ping(timeout)</code>, which
+every transport implements: RabbitMQ and NATS read the live
+connection state, Redis sends a <code>PING</code> and Kafka asks the
+cluster for its metadata. A connection that dropped after
+:meth:<code>connect</code> therefore reports <code>False</code>. Before
+:meth:<code>connect</code> (or after :meth:<code>disconnect</code>) it returns
+<code>False</code> without touching the network, and so does it, with
+<code>auto_connect</code>, on a loop other than the connection's: asking never
+connects. Wire it into a readiness probe of your web app, with a
+<code>timeout</code> below that probe's own.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

@@ -515,6 +515,8 @@
       
         
       
+        
+      
     
     
     
@@ -671,6 +673,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#publicar-sem-lifespan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publicar sem lifespan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recapitulando" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -733,6 +746,34 @@
     
   
     Entrega repetida
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limite por dono
   
 
     
@@ -1116,6 +1157,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#publicar-sem-lifespan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publicar sem lifespan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recapitulando" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1419,6 +1471,61 @@ canal ao modelo:</p>
 </code></pre></div>
 <p><code>paid.publish(...)</code> com outro modelo é erro no type checker e <code>TypeError</code> na
 execução, antes de sair do processo (<code>tests/queue/test_publisher.py</code>).</p>
+<h2 id="publicar-sem-lifespan">Publicar sem lifespan<a class="headerlink" href="#publicar-sem-lifespan" title="Permanent link">&para;</a></h2>
+<p>Um script ou uma task não tem onde chamar <code>connect()</code>. Com <code>auto_connect=True</code>,
+o primeiro <code>publish</code> conecta:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempest_workers.queue</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">mq</span><span class="p">:</span> <span class="n">MessageBroker</span> <span class="o">=</span> <span class="n">MessageBroker</span><span class="o">.</span><span class="n">rabbitmq</span><span class="p">(</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="s2">"amqp://guest:guest@localhost:5672/"</span><span class="p">,</span> <span class="n">auto_connect</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="sd">"""Publish from a script, with no lifespan around it."""</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">await</span> <span class="n">mq</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"orders.paid"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="n">order_id</span><span class="p">})</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="sd">"""Publish in two event loops, one after the other."""</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">notify</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">notify</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">mq</span><span class="o">.</span><span class="n">reset</span><span class="p">())</span>
+</code></pre></div>
+<ul>
+<li>Vários <code>publish</code> ao mesmo tempo abrem uma conexão só.</li>
+<li>Cada <code>asyncio.run</code> é um event loop novo, e a conexão do anterior não serve
+  mais. O <code>publish</code> percebe, larga a antiga e abre outra.</li>
+<li><code>reset()</code> esquece a conexão atual, mesmo que ela não feche. Vale com e sem
+  <code>auto_connect</code>, e não levanta erro da conexão velha. Com o loop dela ainda no
+  ar, espera até <code>timeout</code> segundos (5) antes de abandoná-la.</li>
+</ul>
+<p><code>tests/queue/test_auto_connect_live.py</code> mede os três: dois <code>asyncio.run</code>
+seguidos em RabbitMQ, Redis, Kafka e NATS, e a contagem de conexões no servidor
+em RabbitMQ e Redis. <code>AsyncQueueManager</code> tem os mesmos <code>auto_connect</code> e
+<code>reset()</code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Fechar no fim de cada execução</p>
+<p>Um <code>asyncio.run</code> que acaba com a conexão do RabbitMQ aberta deixa no log
+linhas como <code>Task was destroyed but it is pending!</code>, com ou sem
+<code>auto_connect</code>. A mensagem já foi. Para não vê-las, termine cada execução
+com <code>await mq.disconnect()</code>; o próximo <code>publish</code> conecta de novo.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Conectar também consome</p>
+<p><code>auto_connect</code> faz o <code>connect()</code> inteiro: se este processo registrou
+funções com <code>@mq.on</code>, elas começam a receber mensagens. Em quem só publica,
+não importe os consumidores.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Uma conexão por vez</p>
+<p>O broker guarda uma conexão só. Duas threads que publicam o tempo todo, cada
+uma no seu event loop, tomariam a conexão uma da outra: dê um
+<code>MessageBroker</code> a cada uma. Loop parado sem <code>close()</code> segura a conexão
+antiga até ser fechado.</p>
+</div>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>@mq.on(canal)</code> com o evento anotado; <code>mq.lifespan()</code> em volta do processo.</li>
@@ -1427,6 +1534,7 @@ execução, antes de sair do processo (<code>tests/queue/test_publisher.py</code
   tabela antes de subir a segunda réplica.</li>
 <li><code>kafka_from_settings</code> e <code>TaskQueue.from_settings</code> leem a configuração;
   <code>Publisher</code> prende canal e modelo.</li>
+<li><code>auto_connect=True</code> para publicar sem lifespan; <code>reset()</code> larga a conexão.</li>
 </ul>
 
 

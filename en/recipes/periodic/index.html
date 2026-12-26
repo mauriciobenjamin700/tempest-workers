@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/periodic/">
       
       
-        <link rel="prev" href="../broker/">
+        <link rel="prev" href="../slots/">
       
       
         <link rel="next" href="../production/">
@@ -517,6 +517,8 @@
       
         
       
+        
+      
     
     
     
@@ -577,6 +579,34 @@
     
   
     Broker and typed events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limit per owner
   
 
     
@@ -1263,10 +1293,15 @@ lives in the same Redis. RabbitMQ has nowhere to keep it, and
 <td>Redis goes down</td>
 <td>nobody, until it is back</td>
 </tr>
+<tr>
+<td>the scheduler loop dies with an error</td>
+<td>it logs the error and gives the mark back; another takes over, or it starts again</td>
+</tr>
 </tbody>
 </table>
 <p><code>tests/tasks/test_scheduler_lease.py</code> and <code>test_scheduler_lease_live.py</code>
-measure the four rows, the last one with Redis down for a few seconds. The mark
+measure the first four rows, the fourth with Redis down for a few seconds;
+<code>TestALoopThatDies</code> measures the last one. The mark
 lasts 30 seconds and is renewed every 10. Change it with <code>lease_ttl_seconds=</code>
 or, if you passed a <code>RedisSchedulerLock</code>, with its <code>ttl_seconds=</code>: the renewals
 follow the shorter of the two (<code>TestAShortLeaseOfTheCaller</code>).</p>
@@ -1394,7 +1429,7 @@ wanted. Use <code>daily(hour=3)</code>.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../broker/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Broker and typed events">
+          <a href="../slots/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Limit per owner">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1404,7 +1439,7 @@ wanted. Use <code>daily(hour=3)</code>.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Broker and typed events
+                Limit per owner
               </div>
             </div>
           </a>

@@ -78,6 +78,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/production/"/>
     </url>
     <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/slots/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/slots/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/slots/"/>
+    </url>
+    <url>
         <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/tasks-reliability/</loc>
         <lastmod>2026-12-26</lastmod>
         <changefreq>daily</changefreq>
@@ -188,6 +195,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/production/"/>
         <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/production/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/slots/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/slots/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/slots/"/>
     </url>
     <url>
         <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/tasks-reliability/</loc>

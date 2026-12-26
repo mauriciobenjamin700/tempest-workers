@@ -16,7 +16,7 @@
         <link rel="prev" href="../../queue/">
       
       
-        <link rel="next" href="../periodic/">
+        <link rel="next" href="../slots/">
       
       
         
@@ -517,6 +517,8 @@
       
         
       
+        
+      
     
     
     
@@ -673,6 +675,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#publishing-without-a-lifespan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing without a lifespan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -687,6 +700,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limit per owner
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1118,6 +1159,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#publishing-without-a-lifespan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing without a lifespan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1423,6 +1475,63 @@ model:</p>
 <p><code>paid.publish(...)</code> with another model is an error in the type checker and a
 <code>TypeError</code> at run time, before anything leaves the process
 (<code>tests/queue/test_publisher.py</code>).</p>
+<h2 id="publishing-without-a-lifespan">Publishing without a lifespan<a class="headerlink" href="#publishing-without-a-lifespan" title="Permanent link">&para;</a></h2>
+<p>A script or a task has nowhere to call <code>connect()</code>. With <code>auto_connect=True</code>,
+the first <code>publish</code> connects:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempest_workers.queue</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessageBroker</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">mq</span><span class="p">:</span> <span class="n">MessageBroker</span> <span class="o">=</span> <span class="n">MessageBroker</span><span class="o">.</span><span class="n">rabbitmq</span><span class="p">(</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="s2">"amqp://guest:guest@localhost:5672/"</span><span class="p">,</span> <span class="n">auto_connect</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="sd">"""Publish from a script, with no lifespan around it."""</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">await</span> <span class="n">mq</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"orders.paid"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="n">order_id</span><span class="p">})</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="sd">"""Publish in two event loops, one after the other."""</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">notify</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">notify</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">mq</span><span class="o">.</span><span class="n">reset</span><span class="p">())</span>
+</code></pre></div>
+<ul>
+<li>Many <code>publish</code> calls at once open a single connection.</li>
+<li>Each <code>asyncio.run</code> is a new event loop, and the connection of the previous one
+  is of no use any more. <code>publish</code> notices, lets the old one go and opens
+  another.</li>
+<li><code>reset()</code> forgets the current connection, even one that will not close. It
+  works with and without <code>auto_connect</code>, and does not raise what the old
+  connection raises. While that connection's loop still runs, it waits up to
+  <code>timeout</code> seconds (5) before abandoning it.</li>
+</ul>
+<p><code>tests/queue/test_auto_connect_live.py</code> measures the three: two <code>asyncio.run</code> in
+a row on RabbitMQ, Redis, Kafka and NATS, and the connections the server counts
+on RabbitMQ and Redis. <code>AsyncQueueManager</code> has the same <code>auto_connect</code> and
+<code>reset()</code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Closing at the end of each run</p>
+<p>An <code>asyncio.run</code> that ends with the RabbitMQ connection open leaves lines
+such as <code>Task was destroyed but it is pending!</code> in the log, with or without
+<code>auto_connect</code>. The message is already out. To not see them, end each run
+with <code>await mq.disconnect()</code>; the next <code>publish</code> connects again.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Connecting also consumes</p>
+<p><code>auto_connect</code> is the whole <code>connect()</code>: if this process registered
+functions with <code>@mq.on</code>, they start receiving messages. In a process that
+only publishes, do not import the consumers.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">One connection at a time</p>
+<p>The broker keeps a single connection. Two threads that publish all the time,
+each on its own event loop, would take it from each other: give each one a
+<code>MessageBroker</code>. A loop that stopped without <code>close()</code> holds the old
+connection until it is closed.</p>
+</div>
 <h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>@mq.on(channel)</code> with the event annotated; <code>mq.lifespan()</code> around the
@@ -1433,6 +1542,8 @@ model:</p>
   the message: check the table before starting a second replica.</li>
 <li><code>kafka_from_settings</code> and <code>TaskQueue.from_settings</code> read the configuration;
   <code>Publisher</code> ties a channel to a model.</li>
+<li><code>auto_connect=True</code> to publish without a lifespan; <code>reset()</code> lets the
+  connection go.</li>
 </ul>
 
 
@@ -1491,13 +1602,13 @@ model:</p>
         
         
           
-          <a href="../periodic/" class="md-footer__link md-footer__link--next" aria-label="Next: Periodic tasks">
+          <a href="../slots/" class="md-footer__link md-footer__link--next" aria-label="Next: Limit per owner">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Periodic tasks
+                Limit per owner
               </div>
             </div>
             <div class="md-footer__button md-icon">
