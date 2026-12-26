@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/alerts/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/alerts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/alerts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/from-sdk/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/from-sdk/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/from-sdk/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/installation/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/installation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/installation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/queue/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/queue/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/queue/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/reference/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/tasks/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/tasks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/tasks/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/broker/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/broker/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/broker/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/dedup/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/dedup/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/dedup/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/periodic/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/periodic/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/periodic/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/production/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/production/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/production/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/tasks-reliability/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/tasks-reliability/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/tasks-reliability/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/recipes/topology/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/topology/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/topology/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/reference/alerts/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/alerts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/alerts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/reference/queue/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/queue/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/queue/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/reference/tasks/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/tasks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/tasks/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/alerts/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/alerts/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/alerts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/from-sdk/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/from-sdk/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/from-sdk/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/installation/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/installation/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/installation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/queue/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/queue/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/queue/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/reference/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/tasks/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/tasks/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/tasks/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/broker/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/broker/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/broker/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/dedup/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/dedup/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/dedup/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/periodic/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/periodic/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/periodic/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/production/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/production/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/production/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/tasks-reliability/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/tasks-reliability/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/tasks-reliability/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/topology/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/recipes/topology/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/recipes/topology/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/reference/alerts/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/alerts/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/alerts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/reference/queue/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/queue/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/queue/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-workers/en/reference/tasks/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-workers/en/reference/tasks/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-workers/reference/tasks/"/>
+    </url>
+</urlset>
